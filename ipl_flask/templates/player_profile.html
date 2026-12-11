@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}My Profile &middot; IPL Cricket{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-dark text-white py-3">
+        <h4 class="mb-0"><i class="bi bi-gear"></i> Edit Profile</h4>
+      </div>
+      <div class="card-body p-4">
+        <div class="mb-3 small text-muted">
+          Name, email, date of birth and playing role are locked after registration.
+          Contact the administrator if they need to change.
+        </div>
+        <form method="post" class="needs-validation" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" value="{{ player.full_name }}" disabled>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" value="{{ player.email }}" disabled>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Mobile Number <span class="text-danger">*</span></label>
+              <input type="tel" name="mobile" class="form-control" required pattern="\d{10,15}" value="{{ player.mobile }}">
+              <div class="invalid-feedback">Enter 10 to 15 digits.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Country</label>
+              <input type="text" name="country" class="form-control" value="{{ player.country }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Batting Style</label>
+              <select name="batting_style" class="form-select">
+                {% for style in batting_styles %}
+                  <option value="{{ style }}" {% if player.batting_style == style %}selected{% endif %}>{{ style }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Bowling Style</label>
+              <select name="bowling_style" class="form-select">
+                {% for style in bowling_styles %}
+                  <option value="{{ style }}" {% if player.bowling_style == style %}selected{% endif %}>{{ style }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Previous Team</label>
+              <input type="text" name="previous_team" class="form-control" value="{{ player.previous_team or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Cricket Experience</label>
+              <textarea name="cricket_experience" class="form-control" rows="2">{{ player.cricket_experience or '' }}</textarea>
+            </div>
+          </div>
+          <div class="mt-4">
+            <button type="submit" class="btn btn-warning fw-semibold">Save Changes</button>
+            <a href="{{ url_for('player_dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard &middot; IPL Cricket{% endblock %}
+
+{% macro status_badge(status) %}
+  {% if status == 'Approved' %}<span class="badge bg-success">Approved</span>
+  {% elif status == 'Rejected' %}<span class="badge bg-danger">Rejected</span>
+  {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+{% endmacro %}
+
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-shield-lock"></i> Admin Control Room</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <a href="{{ url_for('admin_players') }}" class="text-decoration-none">
+      <div class="card border-0 shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small text-uppercase">Total Players</div>
+        <div class="fs-3 fw-bold">{{ stats.total }}</div>
+      </div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{{ url_for('admin_players', status='Pending') }}" class="text-decoration-none">
+      <div class="card border-0 shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small text-uppercase">Pending Approval</div>
+        <div class="fs-3 fw-bold text-warning">{{ stats.pending }}</div>
+      </div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{{ url_for('admin_players', status='Approved') }}" class="text-decoration-none">
+      <div class="card border-0 shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small text-uppercase">Approved</div>
+        <div class="fs-3 fw-bold text-success">{{ stats.approved }}</div>
+      </div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{{ url_for('admin_league_registrations', status='Pending') }}" class="text-decoration-none">
+      <div class="card border-0 shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small text-uppercase">League Requests</div>
+        <div class="fs-3 fw-bold text-primary">{{ stats.league_pending }}</div>
+      </div></div>
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Recent Player Registrations</span>
+        <a href="{{ url_for('admin_players') }}" class="btn btn-sm btn-outline-primary">View all</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for p in recent_players %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <a href="{{ url_for('admin_player_detail', player_id=p.id) }}" class="fw-semibold text-decoration-none">{{ p.full_name }}</a>
+              <div class="small text-muted">{{ p.email }} &middot; {{ p.playing_role }}</div>
+            </div>
+            {{ status_badge(p.approval_status) }}
+          </li>
+        {% else %}
+          <li class="list-group-item text-muted text-center py-4">No players yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Pending League Requests</span>
+        <a href="{{ url_for('admin_league_registrations') }}" class="btn btn-sm btn-outline-primary">View all</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for r in recent_regs %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ r.full_name }}</div>
+              <div class="small text-muted">{{ r.league_name }}</div>
+            </div>
+            <div class="btn-group btn-group-sm">
+              <form method="post" action="{{ url_for('admin_decide_league_registration', reg_id=r.id, decision='approve') }}">
+                <button class="btn btn-success">Approve</button>
+              </form>
+              <form method="post" action="{{ url_for('admin_decide_league_registration', reg_id=r.id, decision='reject') }}">
+                <button class="btn btn-outline-danger">Reject</button>
+              </form>
+            </div>
+          </li>
+        {% else %}
+          <li class="list-group-item text-muted text-center py-4">No pending requests.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

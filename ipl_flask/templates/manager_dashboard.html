@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Manager Dashboard &middot; IPL Cricket{% endblock %}
+
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-people"></i> Manager Dashboard</h3>
+
+<p class="text-muted">
+  Signed in as <span class="fw-semibold">{{ manager.name }}</span>
+  {% if manager.team_name %}&middot; {{ manager.team_name }}{% endif %}
+</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small text-uppercase">Auction-Eligible Players</div>
+      <div class="fs-3 fw-bold text-success">{{ stats.eligible }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small text-uppercase">Pending Approvals</div>
+      <div class="fs-3 fw-bold text-warning">{{ stats.pending }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small text-uppercase">Leagues</div>
+      <div class="fs-3 fw-bold text-primary">{{ stats.leagues }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Auction-Eligible Players</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Name</th><th>Role</th><th>Country</th><th>Batting</th><th>Bowling</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in eligible_players %}
+              <tr>
+                <td class="fw-semibold">{{ p.full_name }}</td>
+                <td>{{ p.playing_role }}</td>
+                <td>{{ p.country }}</td>
+                <td>{{ p.batting_style }}</td>
+                <td>{{ p.bowling_style }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-muted text-center py-4">No eligible players yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Leagues</div>
+      <ul class="list-group list-group-flush">
+        {% for l in leagues %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ l.name }}</div>
+              <div class="small text-muted">{{ l.season }}</div>
+            </div>
+            <span class="badge bg-secondary">{{ l.status }}</span>
+          </li>
+        {% else %}
+          <li class="list-group-item text-muted text-center py-4">No leagues available.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

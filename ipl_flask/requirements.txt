@@ -1,0 +1,4 @@
+Flask>=3.0
+
+# Optional: only required when DB_BACKEND=mysql
+# pymysql>=1.1

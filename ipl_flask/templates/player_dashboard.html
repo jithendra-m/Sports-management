@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard &middot; IPL Cricket{% endblock %}
+
+{% macro status_badge(status) %}
+  {% if status == 'Approved' %}<span class="badge bg-success">Approved</span>
+  {% elif status == 'Rejected' %}<span class="badge bg-danger">Rejected</span>
+  {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Profile card -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center">
+        {% if player.photo %}
+          <img src="{{ url_for('static', filename=player.photo) }}" class="rounded-circle mb-3 profile-photo" alt="Player photo">
+        {% else %}
+          <div class="rounded-circle bg-secondary-subtle d-inline-flex align-items-center justify-content-center mb-3 profile-photo">
+            <i class="bi bi-person fs-1 text-secondary"></i>
+          </div>
+        {% endif %}
+        <h5 class="mb-1">{{ player.full_name }}</h5>
+        <p class="text-muted mb-2">{{ player.playing_role }}</p>
+        <div class="mb-3">
+          <span class="text-muted small d-block mb-1">Registration status</span>
+          {{ status_badge(player.approval_status) }}
+        </div>
+
+        {% if player.approval_status == 'Approved' %}
+          <div class="alert alert-success small mb-3 mb-0">
+            <i class="bi bi-check-circle"></i> You are <strong>eligible for the auction</strong>.
+          </div>
+        {% elif player.approval_status == 'Rejected' %}
+          <div class="alert alert-danger small mb-0">
+            <i class="bi bi-x-circle"></i> Your registration was rejected.
+            {% if player.rejection_reason %}<br><em>{{ player.rejection_reason }}</em>{% endif %}
+          </div>
+        {% else %}
+          <div class="alert alert-warning small mb-0">
+            <i class="bi bi-hourglass-split"></i> Awaiting admin approval. You are not yet eligible for the auction.
+          </div>
+        {% endif %}
+
+        <a href="{{ url_for('player_profile') }}" class="btn btn-sm btn-outline-primary mt-3">
+          <i class="bi bi-gear"></i> Edit Profile
+        </a>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-4">
+      <div class="card-header bg-white fw-semibold">Player Details</div>
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Email</span><span>{{ player.email }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Mobile</span><span>{{ player.mobile }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Date of Birth</span><span>{{ player.date_of_birth }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Country</span><span>{{ player.country }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Batting</span><span>{{ player.batting_style }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Bowling</span><span>{{ player.bowling_style }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Previous Team</span><span>{{ player.previous_team or '—' }}</span></li>
+        <li class="list-group-item"><span class="text-muted">Experience</span><div>{{ player.cricket_experience or '—' }}</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main column -->
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">My League Registrations</h4>
+      <a href="{{ url_for('player_leagues') }}" class="btn btn-sm btn-warning fw-semibold">
+        <i class="bi bi-plus-circle"></i> Register for League
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>League</th><th>Season</th><th>Base Price</th><th>Status</th><th>Requested</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in registrations %}
+              <tr>
+                <td class="fw-semibold">{{ r.league_name }}</td>
+                <td>{{ r.season }}</td>
+                <td>{{ r.base_price | money }}</td>
+                <td>{{ status_badge(r.status) }}</td>
+                <td class="text-muted small">{{ r.requested_at }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-4">You have not registered for any league yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h4 class="mb-3">Notifications {% if unread %}<span class="badge bg-danger">{{ unread }} new</span>{% endif %}</h4>
+    <div class="card border-0 shadow-sm">
+      <ul class="list-group list-group-flush">
+        {% for n in notifications %}
+          <li class="list-group-item {% if not n.is_read %}bg-warning-subtle{% endif %}">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="fw-semibold">{{ n.title }}</div>
+                <div class="small text-muted">{{ n.message }}</div>
+                <div class="small text-muted">{{ n.created_at }}</div>
+              </div>
+              {% if not n.is_read %}
+                <form method="post" action="{{ url_for('read_notification', note_id=n.id) }}">
+                  <button class="btn btn-sm btn-outline-secondary">Mark read</button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% else %}
+          <li class="list-group-item text-center text-muted py-4">No notifications.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

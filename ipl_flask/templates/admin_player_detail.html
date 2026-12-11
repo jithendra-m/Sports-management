@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ player.full_name }} &middot; Admin{% endblock %}
+
+{% macro status_badge(status) %}
+  {% if status == 'Approved' %}<span class="badge bg-success">Approved</span>
+  {% elif status == 'Rejected' %}<span class="badge bg-danger">Rejected</span>
+  {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+{% endmacro %}
+
+{% block content %}
+<a href="{{ url_for('admin_players') }}" class="btn btn-sm btn-outline-secondary mb-3">&larr; Back to players</a>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center">
+        {% if player.photo %}
+          <img src="{{ url_for('static', filename=player.photo) }}" class="rounded-circle mb-3 profile-photo" alt="">
+        {% else %}
+          <div class="rounded-circle bg-secondary-subtle d-inline-flex align-items-center justify-content-center mb-3 profile-photo">
+            <i class="bi bi-person fs-1 text-secondary"></i>
+          </div>
+        {% endif %}
+        <h5 class="mb-1">{{ player.full_name }}</h5>
+        <p class="text-muted mb-3">{{ player.playing_role }}</p>
+        {{ status_badge(player.approval_status) }}
+
+        <div class="d-grid gap-2 mt-3">
+          {% if player.approval_status != 'Approved' %}
+            <form method="post" action="{{ url_for('admin_approve_player', player_id=player.id) }}">
+              <button class="btn btn-success w-100"><i class="bi bi-check-lg"></i> Approve Player</button>
+            </form>
+          {% endif %}
+          {% if player.approval_status != 'Rejected' %}
+            <form method="post" action="{{ url_for('admin_reject_player', player_id=player.id) }}">
+              <input type="text" name="reason" class="form-control mb-2" placeholder="Reason (optional)" value="{{ player.rejection_reason or '' }}">
+              <button class="btn btn-outline-danger w-100"><i class="bi bi-x-lg"></i> Reject Player</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Registration Details</div>
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Email</span><span>{{ player.email }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Mobile</span><span>{{ player.mobile }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Date of Birth</span><span>{{ player.date_of_birth }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Country</span><span>{{ player.country }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Batting Style</span><span>{{ player.batting_style }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Bowling Style</span><span>{{ player.bowling_style }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Previous Team</span><span>{{ player.previous_team or '—' }}</span></li>
+        <li class="list-group-item"><span class="text-muted">Cricket Experience</span><div>{{ player.cricket_experience or '—' }}</div></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Registered</span><span>{{ player.created_at }}</span></li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Auction eligibility</span>
+          {% if player.approval_status == 'Approved' %}
+            <span class="text-success fw-semibold">Eligible</span>
+          {% else %}
+            <span class="text-muted">Not eligible</span>
+          {% endif %}
+        </li>
+      </ul>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">League Registrations</div>
+      <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+          <thead class="table-light"><tr><th>League</th><th>Season</th><th>Status</th><th>Requested</th></tr></thead>
+          <tbody>
+            {% for r in regs %}
+              <tr>
+                <td>{{ r.league_name }}</td>
+                <td>{{ r.season }}</td>
+                <td>{{ status_badge(r.status) }}</td>
+                <td class="small text-muted">{{ r.requested_at }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-4">No league registrations.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

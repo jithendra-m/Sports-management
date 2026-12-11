@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Login &middot; IPL Cricket{% endblock %}
+
+{% set role_meta = {
+  'admin':   {'label': 'Admin',   'icon': 'bi-shield-lock',  'hint': 'Manage registrations and approve players.'},
+  'player':  {'label': 'Player',  'icon': 'bi-person-badge',  'hint': 'Access your dashboard and register for leagues.'},
+  'manager': {'label': 'Manager', 'icon': 'bi-people',        'hint': 'Oversee eligible players and leagues.'}
+} %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-dark text-white py-3">
+        <h4 class="mb-0"><i class="bi bi-box-arrow-in-right"></i> Sign In</h4>
+      </div>
+      <div class="card-body p-4">
+        <ul class="nav nav-pills nav-fill mb-4" role="tablist">
+          {% for r in ['admin', 'player', 'manager'] %}
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if role == r else '' }}"
+                 href="{{ url_for('login', role=r, next=next_url) }}">
+                <i class="bi {{ role_meta[r].icon }}"></i> {{ role_meta[r].label }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <p class="text-muted small text-center mb-3">{{ role_meta[role].hint }}</p>
+
+        <form method="post" class="needs-validation" novalidate>
+          <input type="hidden" name="role" value="{{ role }}">
+          {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="email" class="form-control" required value="{{ email }}">
+            <div class="invalid-feedback">Enter your registered email.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" required>
+            <div class="invalid-feedback">Enter your password.</div>
+          </div>
+          <button type="submit" class="btn btn-warning w-100 fw-semibold">
+            Login as {{ role_meta[role].label }}
+          </button>
+        </form>
+
+        {% if role == 'player' %}
+          <hr>
+          <p class="text-center small mb-0">
+            New player? <a href="{{ url_for('register') }}">Register here</a>
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

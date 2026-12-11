@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Manage Players &middot; IPL Cricket{% endblock %}
+
+{% macro status_badge(status) %}
+  {% if status == 'Approved' %}<span class="badge bg-success">Approved</span>
+  {% elif status == 'Rejected' %}<span class="badge bg-danger">Rejected</span>
+  {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0"><i class="bi bi-people"></i> Player Registrations</h3>
+  <div class="btn-group btn-group-sm">
+    <a href="{{ url_for('admin_players') }}" class="btn btn-outline-secondary {% if status == 'all' %}active{% endif %}">All</a>
+    <a href="{{ url_for('admin_players', status='Pending') }}" class="btn btn-outline-warning {% if status == 'Pending' %}active{% endif %}">Pending</a>
+    <a href="{{ url_for('admin_players', status='Approved') }}" class="btn btn-outline-success {% if status == 'Approved' %}active{% endif %}">Approved</a>
+    <a href="{{ url_for('admin_players', status='Rejected') }}" class="btn btn-outline-danger {% if status == 'Rejected' %}active{% endif %}">Rejected</a>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Player</th><th>Role</th><th>Mobile</th><th>Country</th><th>Status</th><th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in players %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                {% if p.photo %}
+                  <img src="{{ url_for('static', filename=p.photo) }}" class="rounded-circle avatar-sm" alt="">
+                {% else %}
+                  <span class="rounded-circle bg-secondary-subtle d-inline-flex align-items-center justify-content-center avatar-sm"><i class="bi bi-person text-secondary"></i></span>
+                {% endif %}
+                <div>
+                  <a href="{{ url_for('admin_player_detail', player_id=p.id) }}" class="fw-semibold text-decoration-none">{{ p.full_name }}</a>
+                  <div class="small text-muted">{{ p.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ p.playing_role }}</td>
+            <td>{{ p.mobile }}</td>
+            <td>{{ p.country }}</td>
+            <td>{{ status_badge(p.approval_status) }}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                {% if p.approval_status != 'Approved' %}
+                  <form method="post" action="{{ url_for('admin_approve_player', player_id=p.id) }}">
+                    <button class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Approve</button>
+                  </form>
+                {% endif %}
+                {% if p.approval_status != 'Rejected' %}
+                  <button class="btn btn-sm btn-outline-danger" data-bs-toggle="collapse"
+                          data-bs-target="#reject-{{ p.id }}">
+                    <i class="bi bi-x-lg"></i> Reject
+                  </button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          <tr class="collapse" id="reject-{{ p.id }}">
+            <td colspan="6" class="bg-danger-subtle">
+              <form method="post" action="{{ url_for('admin_reject_player', player_id=p.id) }}" class="row g-2">
+                <div class="col-9">
+                  <input type="text" name="reason" class="form-control form-control-sm"
+                         placeholder="Reason for rejection (optional)" value="{{ p.rejection_reason or '' }}">
+                </div>
+                <div class="col-3">
+                  <button class="btn btn-sm btn-danger w-100">Confirm rejection</button>
+                </div>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No players found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

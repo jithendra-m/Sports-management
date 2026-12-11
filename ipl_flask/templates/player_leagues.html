@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Leagues &middot; IPL Cricket{% endblock %}
+
+{% macro status_badge(status) %}
+  {% if status == 'Approved' %}<span class="badge bg-success">Approved</span>
+  {% elif status == 'Rejected' %}<span class="badge bg-danger">Rejected</span>
+  {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Register for League</h3>
+  <a href="{{ url_for('player_dashboard') }}" class="btn btn-sm btn-outline-secondary">&larr; My Dashboard</a>
+</div>
+
+{% if not eligible %}
+  <div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i>
+    Only players whose registration is <strong>Approved</strong> by the admin can register for a league.
+    Your current status: {{ status_badge(player.approval_status) }}
+  </div>
+{% endif %}
+
+<div class="row g-3">
+  {% for league in leagues %}
+    {% set reg = my_regs.get(league.id) %}
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between">
+            <h5 class="card-title mb-1">{{ league.name }}</h5>
+            <span class="badge bg-secondary align-self-start">{{ league.season }}</span>
+          </div>
+          <p class="card-text text-muted small">{{ league.description }}</p>
+          <ul class="list-unstyled small mb-3">
+            <li><i class="bi bi-calendar-event"></i> {{ league.registration_open_date }} &rarr; {{ league.registration_close_date }}</li>
+            <li><i class="bi bi-cash-coin"></i> Base price: {{ league.base_price | money }}</li>
+            <li><i class="bi bi-info-circle"></i> {{ league.eligibility }}</li>
+          </ul>
+
+          <div class="mt-auto">
+            {% if reg %}
+              <div class="d-flex justify-content-between align-items-center">
+                <div>Your request: {{ status_badge(reg.status) }}</div>
+                {% if reg.status != 'Approved' %}
+                  <form method="post" action="{{ url_for('withdraw_league', reg_id=reg.id) }}">
+                    <button class="btn btn-sm btn-outline-danger">Withdraw</button>
+                  </form>
+                {% endif %}
+              </div>
+            {% elif eligible %}
+              <form method="post" action="{{ url_for('register_for_league', league_id=league.id) }}">
+                <div class="input-group input-group-sm">
+                  <input type="text" name="notes" class="form-control" placeholder="Notes (optional)">
+                  <button class="btn btn-warning fw-semibold" type="submit">
+                    <i class="bi bi-send"></i> Register
+                  </button>
+                </div>
+              </form>
+            {% else %}
+              <button class="btn btn-sm btn-secondary w-100" disabled>Approval required</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12"><div class="alert alert-info">No leagues available.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
