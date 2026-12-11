@@ -6,6 +6,12 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    // Mirrors the Vercel rewrites so local dev can use the same relative URLs.
+    proxy: {
+      '/api': { target: 'http://localhost:5000', changeOrigin: true },
+      '/socket.io': { target: 'http://localhost:5000', ws: true, changeOrigin: true },
+      '/ipl': { target: 'http://localhost:8000', changeOrigin: true },
+    },
   },
   build: {
     outDir: 'dist',

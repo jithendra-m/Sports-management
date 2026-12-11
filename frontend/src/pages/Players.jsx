@@ -44,9 +44,9 @@ const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest first', sort: 'createdAt', order: 'desc' },
 ];
 
-// Player registration page (Flask app).
+// Player registration page (Flask service, mounted at /ipl/* in vercel.json).
 const PLAYER_REGISTRATION_URL =
-  import.meta.env.VITE_PLAYER_REGISTRATION_URL || 'http://127.0.0.1:8000/register';
+  import.meta.env.VITE_PLAYER_REGISTRATION_URL || '/ipl/register';
 
 const emptyForm = () => ({
   name: '',

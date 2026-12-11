@@ -53,9 +53,9 @@ import {
 
 const CHART_COLORS = ['#2563eb', '#22d3ee', '#16a34a', '#f59e0b', '#a855f7', '#ef4444', '#14b8a6'];
 
-// Player registration page (Flask app).
+// Player registration page (Flask service, mounted at /ipl/* in vercel.json).
 const PLAYER_REGISTRATION_URL =
-  import.meta.env.VITE_PLAYER_REGISTRATION_URL || 'http://127.0.0.1:8000/register';
+  import.meta.env.VITE_PLAYER_REGISTRATION_URL || '/ipl/register';
 
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;

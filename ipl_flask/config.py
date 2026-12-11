@@ -8,15 +8,26 @@ import os
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
+# On Vercel the deployment directory is read-only; only /tmp is writable.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "ipl-flask-secret-change-me")
+
+    # Path prefix this service is mounted on. Vercel forwards the original
+    # request path (see vercel.json: /ipl/(.*) -> ipl_flask), so the app both
+    # strips the prefix for routing and adds it back to generated URLs.
+    URL_PREFIX = os.environ.get("URL_PREFIX", "/ipl")
 
     # "sqlite" (default) or "mysql"
     DB_BACKEND = os.environ.get("DB_BACKEND", "sqlite")
 
     # --- SQLite ---
-    SQLITE_PATH = os.environ.get("SQLITE_PATH", os.path.join(BASE_DIR, "ipl_auction.sqlite3"))
+    _default_sqlite = (
+        "/tmp/ipl_auction.sqlite3" if ON_VERCEL else os.path.join(BASE_DIR, "ipl_auction.sqlite3")
+    )
+    SQLITE_PATH = os.environ.get("SQLITE_PATH", _default_sqlite)
 
     # --- MySQL (used only when DB_BACKEND=mysql) ---
     MYSQL_HOST = os.environ.get("MYSQL_HOST", "127.0.0.1")
@@ -26,7 +37,10 @@ class Config:
     MYSQL_DATABASE = os.environ.get("MYSQL_DATABASE", "ipl_auction")
 
     # --- Uploads ---
-    UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", os.path.join(BASE_DIR, "static", "uploads"))
+    _default_uploads = (
+        "/tmp/uploads" if ON_VERCEL else os.path.join(BASE_DIR, "static", "uploads")
+    )
+    UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", _default_uploads)
     MAX_CONTENT_LENGTH = 4 * 1024 * 1024  # 4 MB
     ALLOWED_PHOTO_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 

@@ -3,7 +3,7 @@
 Player registration / login / dashboard, league registration and admin
 approval, backed by a real database (SQLite by default, MySQL-ready).
 
-Run:  python app.py     ->  http://127.0.0.1:5000
+Run:  python app.py     ->  http://127.0.0.1:8000/ipl/
 """
 import os
 import re
@@ -23,6 +23,32 @@ from database import db
 app = Flask(__name__)
 app.config.from_object(Config)
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
+
+class PrefixMiddleware:
+    """Support being mounted under a path prefix (e.g. Vercel's ``/ipl/(.*)``).
+
+    Vercel forwards the *original* request path, so this service receives
+    ``/ipl/register`` while its routes are declared as ``/register``. Moving the
+    prefix into ``SCRIPT_NAME`` makes routing match and ``url_for`` emit prefixed
+    URLs again.
+    """
+
+    def __init__(self, wsgi_app, prefix):
+        self.wsgi_app = wsgi_app
+        self.prefix = prefix
+
+    def __call__(self, environ, start_response):
+        path = environ.get("PATH_INFO", "")
+        prefix = self.prefix
+        if prefix and (path == prefix or path.startswith(prefix + "/")):
+            environ["SCRIPT_NAME"] = environ.get("SCRIPT_NAME", "") + prefix
+            environ["PATH_INFO"] = path[len(prefix):] or "/"
+        return self.wsgi_app(environ, start_response)
+
+
+if Config.URL_PREFIX:
+    app.wsgi_app = PrefixMiddleware(app.wsgi_app, Config.URL_PREFIX)
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -721,13 +747,28 @@ def bootstrap():
     seed()
 
 
+def _bootstrap_on_import():
+    """Initialise the database when the app is imported as a WSGI module.
+
+    On Vercel ``__main__`` never runs, so the schema/seed would otherwise never
+    be created. Failures are logged instead of crashing cold start.
+    """
+    try:
+        bootstrap()
+    except Exception as exc:  # pragma: no cover - defensive
+        print(f"  ! database bootstrap skipped: {exc}")
+
+
+_bootstrap_on_import()
+
+
 if __name__ == "__main__":
-    bootstrap()
     port = int(os.environ.get("FLASK_PORT", "8000"))
+    base = f"http://127.0.0.1:{port}{Config.URL_PREFIX}"
     print("\n  IPL Cricket Sports Management System")
     print("  -----------------------------------")
-    print(f"  App:        http://127.0.0.1:{port}")
-    print(f"  Admin:      http://127.0.0.1:{port}/admin/login  (admin@ipl.local / admin123)")
+    print(f"  App:        {base}/")
+    print(f"  Admin:      {base}/admin/login  (admin@ipl.local / admin123)")
     print(f"  Database:   {Config.DB_BACKEND}")
     print()
     app.run(host="127.0.0.1", port=port, debug=True)
